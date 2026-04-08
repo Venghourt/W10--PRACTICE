@@ -10,7 +10,6 @@ import 'library_item_data.dart';
 class LibraryViewModel extends ChangeNotifier {
   final SongRepository songRepository;
   final ArtistRepository artistRepository;
-
   final PlayerState playerState;
 
   AsyncValue<List<LibraryItemData>> data = AsyncValue.loading();
@@ -21,8 +20,6 @@ class LibraryViewModel extends ChangeNotifier {
     required this.artistRepository,
   }) {
     playerState.addListener(notifyListeners);
-
-    // init
     _init();
   }
 
@@ -36,19 +33,16 @@ class LibraryViewModel extends ChangeNotifier {
     fetchSong();
   }
 
-  void fetchSong() async {
-    // 1- Loading state
-    data = AsyncValue.loading();
-    notifyListeners();
+  void fetchSong({bool showLoading = true}) async {
+    if (showLoading) {
+      data = AsyncValue.loading();
+      notifyListeners();
+    }
 
     try {
-      // 1- Fetch songs
       List<Song> songs = await songRepository.fetchSongs();
-
-      // 2- Fethc artist
       List<Artist> artists = await artistRepository.fetchArtists();
 
-      // 3- Create the mapping artistid-> artist
       Map<String, Artist> mapArtist = {};
       for (Artist artist in artists) {
         mapArtist[artist.id] = artist;
@@ -62,11 +56,10 @@ class LibraryViewModel extends ChangeNotifier {
           .toList();
 
       this.data = AsyncValue.success(data);
-
     } catch (e) {
-      // 3- Fetch is unsucessfull
       data = AsyncValue.error(e);
     }
+
     notifyListeners();
   }
 
@@ -74,4 +67,13 @@ class LibraryViewModel extends ChangeNotifier {
 
   void start(Song song) => playerState.start(song);
   void stop(Song song) => playerState.stop();
+
+  Future<void> likeSong(Song song) async {
+    try {
+      await songRepository.likeSong(song.id, song.likes);
+      fetchSong(showLoading: false);
+    } catch (e) {
+      print(e);
+    }
+  }
 }

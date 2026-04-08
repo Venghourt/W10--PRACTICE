@@ -11,19 +11,24 @@ class LibraryContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // 1- Read the globbal song repository
     LibraryViewModel mv = context.watch<LibraryViewModel>();
-
     AsyncValue<List<LibraryItemData>> asyncValue = mv.data;
 
     Widget content;
+
     switch (asyncValue.state) {
-      
       case AsyncValueState.loading:
-        content = Center(child: CircularProgressIndicator());
+        content = const Center(child: CircularProgressIndicator());
         break;
+
       case AsyncValueState.error:
-        content = Center(child: Text('error = ${asyncValue.error!}', style: TextStyle(color: Colors.red),));
+        content = Center(
+          child: Text(
+            'error = ${asyncValue.error!}',
+            style: const TextStyle(color: Colors.red),
+          ),
+        );
+        break;
 
       case AsyncValueState.success:
         List<LibraryItemData> data = asyncValue.data!;
@@ -35,8 +40,12 @@ class LibraryContent extends StatelessWidget {
             onTap: () {
               mv.start(data[index].song);
             },
+            onLike: () {
+              mv.likeSong(data[index].song);
+            },
           ),
         );
+        break;
     }
 
     return Padding(
@@ -44,10 +53,9 @@ class LibraryContent extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          SizedBox(height: 16),
+          const SizedBox(height: 16),
           Text("Library", style: AppTextStyles.heading),
-          SizedBox(height: 50),
-
+          const SizedBox(height: 50),
           Expanded(child: content),
         ],
       ),

@@ -8,7 +8,7 @@ import 'song_repository.dart';
 
 class SongRepositoryFirebase extends SongRepository {
   final Uri songsUri = Uri.https(
-    'test-a2a77-default-rtdb.asia-southeast1.firebasedatabase.app',
+    'w10-database-95754-default-rtdb.asia-southeast1.firebasedatabase.app',
     '/songs.json',
   );
 
@@ -33,4 +33,21 @@ class SongRepositoryFirebase extends SongRepository {
 
   @override
   Future<Song?> fetchSongById(String id) async {}
+
+  @override
+  Future<void> likeSong(String id, int currentLikes) async {
+    final Uri likeUri = Uri.https(
+      'w10-database-95754-default-rtdb.asia-southeast1.firebasedatabase.app',
+      '/songs/$id.json',
+    );
+
+    final response = await http.patch(
+      likeUri,
+      body: json.encode({'likes': currentLikes + 1}),
+    );
+
+    if (response.statusCode != 200) {
+      throw Exception('Failed to like song');
+    }
+  }
 }
